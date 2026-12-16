@@ -9,9 +9,11 @@ from tap_sage_200.tap import TapSage200
 
 SAMPLE_CONFIG = {
     "start_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
-    # TODO: Initialize minimal tap config
     "client_id": "placeholder",
     "client_secret": "placeholder",
+    "refresh_token": "placeholder",
+    "site_id": "placeholder",
+    "company_id": 1,
 }
 
 # _test_stream_connections makes live HTTP calls; excluded by default.

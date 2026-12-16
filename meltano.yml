@@ -39,13 +39,21 @@ plugins:
       label: Start Date
       description: Initial date to start extracting data from
 
-    - name: api_url
-      label: API URL
-      description: Base URL for the Sage200 API
+    - name: site_id
+      label: Site ID
+      description: Sage 200 site, sent as X-Site
 
-    # TODO: Declare required settings here:
+    - name: company_id
+      kind: integer
+      label: Company ID
+      description: Sage 200 company, sent as X-Company
+
+    - name: base_url
+      label: Base URL
+      description: Overrides the Columbus API root (Professional by default)
+
     settings_group_validation:
-    - [client_id, client_secret]
+    - [client_id, client_secret, refresh_token, site_id, company_id]
 
     # TODO: Declare default configuration values here:
     config:

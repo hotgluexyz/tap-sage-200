@@ -9,7 +9,7 @@ keywords = [
 ]
 
 [tool.poetry.dependencies]
-python = "<3.11,>=3.7.1"
+python = "<3.11,>=3.10"
 requests = "^2.25.1"
 hotglue-singer-sdk = "^1.0.0"
 

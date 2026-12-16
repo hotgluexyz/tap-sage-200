@@ -4,6 +4,8 @@ Singer tap for Sage 200 Standard and Professional through Sage's Columbus API, b
 
 ## Config
 
+`client_id`, `client_secret`, `refresh_token` and `access_token` are secrets.
+
 | Key | Required | Description |
 |---|---|---|
 | `client_id`, `client_secret` | Yes | Sage ID application credentials |

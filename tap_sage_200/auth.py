@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import time
 
 import requests
@@ -38,7 +40,7 @@ class Sage200Authenticator(OAuthAuthenticator, metaclass=SingletonMeta):
             "grant_type": "refresh_token",
             "client_id": self.client_id,
             "client_secret": self.client_secret,
-            "refresh_token": self.config["refresh_token"],
+            "refresh_token": self._tap._config["refresh_token"],
         }
 
     @override
@@ -67,5 +69,24 @@ class Sage200Authenticator(OAuthAuthenticator, metaclass=SingletonMeta):
         if token.get("refresh_token"):
             config["refresh_token"] = token["refresh_token"]
         if self._tap.config_file is not None:
-            with open(self._tap.config_file, "w") as outfile:
-                json.dump(config, outfile, indent=4)
+            write_config_atomically(self._tap.config_file, config)
+
+
+def write_config_atomically(path, config: dict) -> None:
+    """Replace the config file only once the new one is fully written.
+
+    Losing the rotated refresh token breaks the connection, so a failed write
+    must leave the previous config in place.
+    """
+    path = os.fspath(path)
+    fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as outfile:
+            json.dump(config, outfile, indent=4)
+            outfile.flush()
+            os.fsync(outfile.fileno())
+        os.chmod(tmp_path, os.stat(path).st_mode & 0o777)
+        os.replace(tmp_path, path)
+    except BaseException:
+        os.unlink(tmp_path)
+        raise
