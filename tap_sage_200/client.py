@@ -36,8 +36,12 @@ class Sage200Stream(RESTStream):
     @override
     @cached_property
     def authenticator(self) -> APIAuthenticatorBase:
-        authenticator_cls, auth_endpoint = self._tap.access_token_support(self._tap)
-        return authenticator_cls(self, auth_endpoint=auth_endpoint)
+        # One authenticator per tap, shared by its streams, so a token (and a
+        # rotated refresh token) is reused within a run but never across configs.
+        if getattr(self._tap, "_authenticator", None) is None:
+            authenticator_cls, auth_endpoint = self._tap.access_token_support(self._tap)
+            self._tap._authenticator = authenticator_cls(self, auth_endpoint=auth_endpoint)
+        return self._tap._authenticator
 
     @override
     @property

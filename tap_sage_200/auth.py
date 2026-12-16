@@ -9,14 +9,14 @@ import time
 
 import requests
 from hotglue_etl_exceptions import InvalidCredentialsError
-from hotglue_singer_sdk.authenticators import OAuthAuthenticator, SingletonMeta
+from hotglue_singer_sdk.authenticators import OAuthAuthenticator
 from hotglue_singer_sdk.helpers._util import utc_now
 from typing_extensions import override
 
 AUTH_ENDPOINT = "https://id.sage.com/oauth/token"
 
 
-class Sage200Authenticator(OAuthAuthenticator, metaclass=SingletonMeta):
+class Sage200Authenticator(OAuthAuthenticator):
     """Refreshes Sage ID tokens and writes the rotated refresh token back to config.
 
     Sage ID rotates the refresh token on every use, so a refresh must be persisted
